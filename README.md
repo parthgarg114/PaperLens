@@ -2,7 +2,21 @@
 
 **Upload any research paper PDF and get a plain-language explanation anyone can understand — in your chosen language and reading level.**
 
-> **Screenshots & Demo Video:** _[Add screenshots here]_ • **Demo Video:** _[Add demo video link here]_
+> **Screenshots:** [View below](#screenshots) • **Demo Video:** _[Add demo video link here]_
+
+---
+
+## Screenshots
+
+### Upload & Main Interface (Dark Mode)
+
+![PaperLens dark-mode upload interface showing drag-and-drop PDF upload, language and reading level selectors, and Explain Paper button](docs/screenshots/home-dark.png)
+
+### Language & Reading Level Options
+
+| Language Selector | Reading Level Selector |
+| --- | --- |
+| ![Language dropdown showing English and Hindi](docs/screenshots/language-dropdown.png) | ![Reading level dropdown showing School student, College student, Non-technical adult, Professional, and Researcher](docs/screenshots/reading-level-dropdown.png) |
 
 ---
 
@@ -77,6 +91,8 @@ Academic research papers are written for specialists: dense jargon, assumed back
 │   ├── __init__.py
 │   ├── gemini_service.py   # google-genai client, Pydantic schema, retry/timeout & prompts
 │   └── main.py             # FastAPI routes (/, /api/explain, /api/ask, /api/health) & LRU store
+├── docs/
+│   └── screenshots/        # README UI screenshots
 ├── frontend/
 │   └── index.html          # Single-page Tailwind + vanilla JS UI (light/dark mode, cards, chat)
 ├── tests/
