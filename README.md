@@ -2,7 +2,7 @@
 
 **Upload any research paper PDF and get a plain-language explanation anyone can understand — in your chosen language and reading level.**
 
-> **Screenshots:** [View below](#screenshots) • **Demo Video:** [Watch below](#demo-video) ([MP4](docs/demo/paperlens-demo.mp4))
+> **Screenshots:** [View below](#screenshots) • **Demo Video:** [Watch on YouTube](https://youtu.be/5PCgY_a0i1Y)
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## Demo Video
 
-- [Watch the PaperLens Demo Video (MP4)](docs/demo/paperlens-demo.mp4)
+- [Watch the PaperLens Demo on YouTube](https://youtu.be/5PCgY_a0i1Y)
 
 ---
 
@@ -98,7 +98,6 @@ Academic research papers are written for specialists: dense jargon, assumed back
 │   ├── gemini_service.py   # google-genai client, Pydantic schema, retry/timeout & prompts
 │   └── main.py             # FastAPI routes (/, /api/explain, /api/ask, /api/health) & LRU store
 ├── docs/
-│   ├── demo/               # README demo video
 │   └── screenshots/        # README UI screenshots
 ├── frontend/
 │   └── index.html          # Single-page Tailwind + vanilla JS UI (light/dark mode, cards, chat)
