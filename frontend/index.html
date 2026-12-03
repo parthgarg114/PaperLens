@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PaperLens — Research Papers in Plain Language</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
   <script>
     tailwind.config = { darkMode: "class" };
     (function () {
@@ -22,6 +24,69 @@
     }
     .animate-pulse-soft {
       animation: pulse-soft 1.8s ease-in-out infinite;
+    }
+    .chat-markdown p {
+      margin-bottom: 0.5rem;
+    }
+    .chat-markdown p:last-child {
+      margin-bottom: 0;
+    }
+    .chat-markdown ul,
+    .chat-markdown ol {
+      margin: 0.45rem 0;
+      padding-left: 1.25rem;
+    }
+    .chat-markdown ul {
+      list-style-type: disc;
+    }
+    .chat-markdown ol {
+      list-style-type: decimal;
+    }
+    .chat-markdown ul:last-child,
+    .chat-markdown ol:last-child {
+      margin-bottom: 0;
+    }
+    .chat-markdown li + li {
+      margin-top: 0.2rem;
+    }
+    .chat-markdown li > p {
+      margin-bottom: 0.2rem;
+    }
+    .chat-markdown strong {
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .dark .chat-markdown strong {
+      color: #f8fafc;
+    }
+    .chat-markdown code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8125rem;
+      background-color: #f1f5f9;
+      color: #4338ca;
+      padding: 0.125rem 0.375rem;
+      border-radius: 0.375rem;
+    }
+    .dark .chat-markdown code {
+      background-color: #0f172a;
+      color: #a5b4fc;
+      border: 1px solid #334155;
+    }
+    .chat-markdown pre {
+      margin: 0.5rem 0;
+      overflow-x: auto;
+      border-radius: 0.5rem;
+      background-color: #f1f5f9;
+      padding: 0.625rem 0.75rem;
+    }
+    .dark .chat-markdown pre {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+    }
+    .chat-markdown pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
     }
   </style>
 </head>
@@ -693,6 +758,14 @@
       URL.revokeObjectURL(url);
     });
 
+    function renderChatMarkdown(bubble, markdownText) {
+      if (typeof marked !== "undefined" && typeof DOMPurify !== "undefined") {
+        bubble.innerHTML = DOMPurify.sanitize(marked.parse(markdownText));
+      } else {
+        bubble.textContent = markdownText;
+      }
+    }
+
     function appendChatBubble(role, text) {
       chatMessages.classList.remove("hidden");
 
@@ -703,8 +776,13 @@
       bubble.className =
         role === "user"
           ? "max-w-[85%] rounded-2xl rounded-br-xs bg-indigo-600 px-4 py-2.5 text-sm text-white dark:bg-indigo-500"
-          : "max-w-[90%] rounded-2xl rounded-bl-xs border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-800 whitespace-pre-line dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100";
-      bubble.textContent = text;
+          : "chat-markdown max-w-[90%] rounded-2xl rounded-bl-xs border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100";
+
+      if (role === "assistant" && text) {
+        renderChatMarkdown(bubble, text);
+      } else {
+        bubble.textContent = text;
+      }
 
       wrapper.appendChild(bubble);
       chatMessages.appendChild(wrapper);
@@ -759,7 +837,7 @@
           throw new Error(data.detail || `Request failed (${response.status}).`);
         }
         pendingBubble.classList.remove("text-slate-400", "italic");
-        pendingBubble.replaceChildren(document.createTextNode(data.answer));
+        renderChatMarkdown(pendingBubble, data.answer);
         chatHistory.push(
           { role: "user", text: question },
           { role: "assistant", text: data.answer }
