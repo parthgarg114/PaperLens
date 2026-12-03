@@ -89,6 +89,15 @@ Academic research papers are written for specialists: dense jargon, assumed back
    python -m pytest -v
    ```
 
+## Deploy to Render
+
+PaperLens includes a [`render.yaml`](render.yaml) Blueprint (configured as a single free-tier web service so the in-memory `sessions` LRU store in `backend/main.py` stays in one process):
+
+1. Push your branch to GitHub (`main`).
+2. Create a new **Blueprint** (or **Web Service**) in the [Render Dashboard](https://dashboard.render.com) pointing to this repository, or open:
+   `https://render.com/deploy?repo=https://github.com/parthgarg114/PaperLens`
+3. When prompted, enter your `GEMINI_API_KEY` environment variable and deploy. Render builds with `pip install -r requirements.txt`, starts `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`, and checks `/api/health`.
+
 ## Project Structure
 
 ```text
@@ -103,8 +112,11 @@ Academic research papers are written for specialists: dense jargon, assumed back
 │   └── index.html          # Single-page Tailwind + vanilla JS UI (light/dark mode, cards, chat)
 ├── tests/
 │   └── test_app.py         # FastAPI TestClient validation, retry, and session tests
+├── .dockerignore
 ├── .env.example            # Environment variable template
 ├── .gitignore
+├── Dockerfile              # Container image
+├── render.yaml             # Render Blueprint configuration
 ├── requirements.txt        # Pinned Python dependencies
 └── README.md
 ```
