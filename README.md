@@ -2,7 +2,7 @@
 
 **Upload any research paper PDF and get a plain-language explanation anyone can understand — in your chosen language and reading level.**
 
-> **Screenshots:** [View below](#screenshots) • **Demo Video:** [Watch on YouTube](https://youtu.be/5PCgY_a0i1Y)
+> **Live App:** [https://paperlens-durp.onrender.com](https://paperlens-durp.onrender.com) • **Screenshots:** [View below](#screenshots) • **Demo Video:** [Watch on YouTube](https://youtu.be/5PCgY_a0i1Y)
 
 ---
 
