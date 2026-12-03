@@ -1,0 +1,6 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+google-genai==3.7.0
+python-dotenv==1.2.4
+python-multipart==0.0.34
+pydantic==2.14.4

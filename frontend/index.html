@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaperLens — Research Papers in Plain Language</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: "class" };
+    (function () {
+      const saved = localStorage.getItem("paperlens-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (saved === "dark" || (!saved && prefersDark)) {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+  <style>
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .animate-pulse-soft {
+      animation: pulse-soft 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased transition-colors duration-200 selection:bg-indigo-100 selection:text-indigo-900 dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-indigo-900 dark:selection:text-indigo-100">
+  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+    <!-- Header -->
+    <header class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">PaperLens</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Upload any research paper PDF and understand it in plain language.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 self-start sm:self-auto">
+        <span class="inline-flex w-fit items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+          <span class="h-2 w-2 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
+          Powered by Google Gemini
+        </span>
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle dark mode"
+          title="Toggle dark mode"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:border-indigo-300 hover:text-indigo-600 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500 dark:hover:text-indigo-400"
+        >
+          <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="hidden h-4 w-4 dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+          <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="block h-4 w-4 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Upload & Options Card -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+      <form id="explain-form" class="space-y-5">
+        <!-- Drop Zone -->
+        <div
+          id="drop-zone"
+          tabindex="0"
+          role="button"
+          aria-label="Upload research paper PDF"
+          class="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-6 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40 focus:border-indigo-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-indigo-500 dark:hover:bg-indigo-950/30 dark:focus:border-indigo-400"
+        >
+          <input id="pdf-input" type="file" accept=".pdf,application/pdf" class="hidden" />
+          <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 transition group-hover:bg-indigo-100 dark:bg-indigo-950/70 dark:text-indigo-400 dark:group-hover:bg-indigo-900/70">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-slate-800 dark:text-slate-200">
+            Drag and drop your research paper PDF here, or
+            <span class="text-indigo-600 underline decoration-indigo-300 underline-offset-2 dark:text-indigo-400 dark:decoration-indigo-500">browse</span>
+          </p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">PDF only • Max 20 MB</p>
+
+          <!-- Selected File Pill -->
+          <div id="file-info" class="mt-4 hidden items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="file-name" class="max-w-[220px] truncate sm:max-w-xs"></span>
+            <span id="file-size" class="text-indigo-600 dark:text-indigo-400"></span>
+          </div>
+        </div>
+
+        <!-- Dropdown Controls -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="language-select" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
+              Language
+            </label>
+            <select
+              id="language-select"
+              name="language"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-900/50"
+            >
+              <option value="English" selected>English</option>
+              <option value="Hindi">Hindi (हिन्दी)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="level-select" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
+              Reading Level
+            </label>
+            <select
+              id="level-select"
+              name="level"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-900/50"
+            >
+              <option value="School student">School student</option>
+              <option value="College student" selected>College student</option>
+              <option value="Non-technical adult">Non-technical adult</option>
+              <option value="Professional">Professional</option>
+              <option value="Researcher">Researcher</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div
+          id="error-banner"
+          role="alert"
+          class="hidden items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
+        >
+          <div class="flex items-start gap-2.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="error-text"></span>
+          </div>
+          <button
+            id="retry-btn"
+            type="button"
+            class="hidden shrink-0 rounded-lg border border-red-300 bg-white px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-800 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900"
+          >
+            Retry
+          </button>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Strictly grounded in your PDF — PaperLens never guesses missing facts.
+          </p>
+          <button
+            id="submit-btn"
+            type="submit"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-600 dark:focus:ring-offset-slate-900"
+          >
+            <span id="submit-btn-label">Explain Paper</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Loading State -->
+    <section
+      id="loading-card"
+      class="mt-8 hidden rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900"
+    >
+      <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-3 border-indigo-100 border-t-indigo-600 dark:border-indigo-950 dark:border-t-indigo-400"></div>
+      <p id="loading-message" class="animate-pulse-soft text-base font-medium text-slate-800 dark:text-slate-100">
+        Reading the paper...
+      </p>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">This usually takes 5–15 seconds depending on paper length.</p>
+    </section>
+
+    <!-- Results Section -->
+    <main id="results-section" class="mt-8 hidden space-y-6">
+      <!-- Paper Header + Copy Button -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <span id="badge-language" class="rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"></span>
+              <span id="badge-level" class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-300"></span>
+              <span id="badge-filename" class="max-w-[240px] truncate text-slate-400 dark:text-slate-500"></span>
+            </div>
+            <h2 id="result-title" class="text-xl font-bold leading-snug text-slate-900 sm:text-2xl dark:text-white"></h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start">
+            <button
+              id="copy-btn"
+              type="button"
+              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copy-btn-label">Copy summary</span>
+            </button>
+            <button
+              id="download-btn"
+              type="button"
+              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Download .txt</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- One-Line Summary -->
+        <div class="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/70 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/40">
+          <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-400">One-Line Summary</p>
+          <p id="result-one-liner" class="text-base font-medium leading-relaxed text-slate-900 dark:text-slate-100"></p>
+        </div>
+      </div>
+
+      <!-- ELI5 & Problem It Solves -->
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <h3 class="mb-2.5 text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Plain-Language Explanation (ELI5)</h3>
+          <p id="result-eli5" class="text-sm leading-relaxed text-slate-700 whitespace-pre-line dark:text-slate-300"></p>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <h3 class="mb-2.5 text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Problem It Solves</h3>
+          <p id="result-problem" class="text-sm leading-relaxed text-slate-700 whitespace-pre-line dark:text-slate-300"></p>
+        </article>
+      </div>
+
+      <!-- Key Findings -->
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Key Findings</h3>
+        <div id="result-findings" class="space-y-3"></div>
+      </article>
+
+      <!-- How It Works -->
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">How It Works</h3>
+        <ol id="result-steps" class="space-y-3"></ol>
+      </article>
+
+      <!-- Glossary -->
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Glossary</h3>
+        <dl id="result-glossary" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></dl>
+      </article>
+
+      <!-- Limitations & Real-World Impact -->
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Limitations</h3>
+          <ul id="result-limitations" class="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300"></ul>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Real-World Impact</h3>
+          <p id="result-impact" class="text-sm leading-relaxed text-slate-700 whitespace-pre-line dark:text-slate-300"></p>
+        </article>
+      </div>
+
+      <!-- Follow-up Chat Box -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Ask Follow-up Questions</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Answers stay grounded in the uploaded paper and cite sections where possible.</p>
+          </div>
+        </div>
+
+        <!-- Suggested Smart Questions -->
+        <div class="mb-4">
+          <p class="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">Suggested questions to ask:</p>
+          <div id="suggested-questions" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Chat Thread -->
+        <div id="chat-messages" class="mb-4 hidden max-h-96 space-y-3 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60"></div>
+
+        <!-- Chat Error -->
+        <p id="chat-error" class="mb-3 hidden text-xs font-medium text-red-600 dark:text-red-400"></p>
+
+        <!-- Chat Form -->
+        <form id="chat-form" class="flex flex-col gap-2.5 sm:flex-row">
+          <input
+            id="chat-input"
+            type="text"
+            maxlength="2000"
+            placeholder="Ask anything about this paper..."
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-900/50"
+          />
+          <button
+            id="chat-send-btn"
+            type="submit"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-600 dark:focus:ring-offset-slate-900"
+          >
+            <span>Ask</span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <footer class="mt-10 border-t border-slate-200 pt-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      Powered by Google Gemini
+    </footer>
+  </div>
+
+  <script>
+    const MAX_FILE_BYTES = 20 * 1024 * 1024;
+    const LOADING_MESSAGES = [
+      "Reading the paper...",
+      "Extracting key findings...",
+      "Simplifying complex terms...",
+      "Checking grounding against the PDF...",
+      "Formatting your plain-language guide..."
+    ];
+
+    const themeToggle = document.getElementById("theme-toggle");
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("paperlens-theme", isDark ? "dark" : "light");
+    });
+
+    const dropZone = document.getElementById("drop-zone");
+    const pdfInput = document.getElementById("pdf-input");
+    const fileInfo = document.getElementById("file-info");
+    const fileNameEl = document.getElementById("file-name");
+    const fileSizeEl = document.getElementById("file-size");
+    const languageSelect = document.getElementById("language-select");
+    const levelSelect = document.getElementById("level-select");
+    const explainForm = document.getElementById("explain-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const submitBtnLabel = document.getElementById("submit-btn-label");
+    const errorBanner = document.getElementById("error-banner");
+    const errorText = document.getElementById("error-text");
+    const retryBtn = document.getElementById("retry-btn");
+
+    const loadingCard = document.getElementById("loading-card");
+    const loadingMessageEl = document.getElementById("loading-message");
+    const resultsSection = document.getElementById("results-section");
+
+    const copyBtn = document.getElementById("copy-btn");
+    const copyBtnLabel = document.getElementById("copy-btn-label");
+    const downloadBtn = document.getElementById("download-btn");
+
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const chatSendBtn = document.getElementById("chat-send-btn");
+    const chatMessages = document.getElementById("chat-messages");
+    const chatError = document.getElementById("chat-error");
+    const suggestedQuestionsEl = document.getElementById("suggested-questions");
+
+    let selectedFile = null;
+    let currentSessionId = null;
+    let currentResult = null;
+    let chatHistory = [];
+    let loadingTimer = null;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function showError(message, { canRetry = false } = {}) {
+      errorText.textContent = message;
+      errorBanner.classList.remove("hidden");
+      errorBanner.classList.add("flex");
+      if (canRetry && selectedFile) {
+        retryBtn.classList.remove("hidden");
+      } else {
+        retryBtn.classList.add("hidden");
+      }
+    }
+
+    function clearError() {
+      errorText.textContent = "";
+      errorBanner.classList.add("hidden");
+      errorBanner.classList.remove("flex");
+      retryBtn.classList.add("hidden");
+    }
+
+    retryBtn.addEventListener("click", () => {
+      if (selectedFile && !submitBtn.disabled) {
+        explainForm.requestSubmit();
+      }
+    });
+
+    function validateFile(file) {
+      if (!file) {
+        return "Please select a PDF file first.";
+      }
+      const isPdfName = file.name.toLowerCase().endsWith(".pdf");
+      const isPdfType = !file.type || file.type === "application/pdf" || file.type === "application/x-pdf";
+      if (!isPdfName && !isPdfType) {
+        return "Unsupported file format. Please upload a .pdf file.";
+      }
+      if (file.size === 0) {
+        return "The selected file is empty. Please choose a valid PDF.";
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        return `File is too large (${formatBytes(file.size)}). Maximum allowed size is 20 MB.`;
+      }
+      return null;
+    }
+
+    function setSelectedFile(file) {
+      clearError();
+      const validationError = validateFile(file);
+      if (validationError) {
+        selectedFile = null;
+        fileInfo.classList.add("hidden");
+        fileInfo.classList.remove("inline-flex");
+        showError(validationError);
+        return;
+      }
+      selectedFile = file;
+      fileNameEl.textContent = file.name;
+      fileSizeEl.textContent = `(${formatBytes(file.size)})`;
+      fileInfo.classList.remove("hidden");
+      fileInfo.classList.add("inline-flex");
+    }
+
+    // Drag & Drop + File Picker Events
+    dropZone.addEventListener("click", () => pdfInput.click());
+    dropZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        pdfInput.click();
+      }
+    });
+
+    pdfInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        setSelectedFile(e.target.files[0]);
+      }
+    });
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropZone.classList.add("border-indigo-500", "bg-indigo-50/70", "dark:bg-indigo-950/40");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((evt) => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("border-indigo-500", "bg-indigo-50/70", "dark:bg-indigo-950/40");
+      });
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files[0]) {
+        setSelectedFile(files[0]);
+      }
+    });
+
+    function startLoading() {
+      let idx = 0;
+      loadingMessageEl.textContent = LOADING_MESSAGES[0];
+      loadingCard.classList.remove("hidden");
+      resultsSection.classList.add("hidden");
+      submitBtn.disabled = true;
+      submitBtnLabel.textContent = "Explaining...";
+
+      clearInterval(loadingTimer);
+      loadingTimer = setInterval(() => {
+        idx = (idx + 1) % LOADING_MESSAGES.length;
+        loadingMessageEl.textContent = LOADING_MESSAGES[idx];
+      }, 2400);
+    }
+
+    function stopLoading() {
+      clearInterval(loadingTimer);
+      loadingCard.classList.add("hidden");
+      submitBtn.disabled = false;
+      submitBtnLabel.textContent = "Explain Paper";
+    }
+
+    function renderResults(data) {
+      currentSessionId = data.session_id;
+      currentResult = data;
+
+      document.getElementById("badge-language").textContent = data.language;
+      document.getElementById("badge-level").textContent = data.level;
+      document.getElementById("badge-filename").textContent = data.filename || "";
+      document.getElementById("result-title").textContent = data.title;
+      document.getElementById("result-one-liner").textContent = data.one_line_summary;
+      document.getElementById("result-eli5").textContent = data.eli5_summary;
+      document.getElementById("result-problem").textContent = data.problem_it_solves;
+      document.getElementById("result-impact").textContent = data.real_world_impact;
+
+      // Key Findings
+      const findingsEl = document.getElementById("result-findings");
+      findingsEl.replaceChildren();
+      (data.key_findings || []).forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60";
+
+        const finding = document.createElement("p");
+        finding.className = "text-sm font-semibold text-slate-900 dark:text-slate-100";
+        finding.textContent = item.finding;
+
+        const why = document.createElement("p");
+        why.className = "mt-1 text-sm text-slate-600 dark:text-slate-300";
+        why.textContent = item.why_it_matters;
+
+        card.append(finding, why);
+        findingsEl.appendChild(card);
+      });
+
+      // How It Works
+      const stepsEl = document.getElementById("result-steps");
+      stepsEl.replaceChildren();
+      (data.how_it_works || []).forEach((step, idx) => {
+        const li = document.createElement("li");
+        li.className = "flex items-start gap-3";
+
+        const num = document.createElement("span");
+        num.className = "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300";
+        num.textContent = String(idx + 1);
+
+        const text = document.createElement("span");
+        text.className = "text-sm leading-relaxed text-slate-700 dark:text-slate-300";
+        text.textContent = step;
+
+        li.append(num, text);
+        stepsEl.appendChild(li);
+      });
+
+      // Glossary
+      const glossaryEl = document.getElementById("result-glossary");
+      glossaryEl.replaceChildren();
+      (data.glossary || []).forEach((entry) => {
+        const box = document.createElement("div");
+        box.className = "rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/60";
+
+        const dt = document.createElement("dt");
+        dt.className = "text-sm font-semibold text-slate-900 dark:text-slate-100";
+        dt.textContent = entry.term;
+
+        const dd = document.createElement("dd");
+        dd.className = "mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300";
+        dd.textContent = entry.meaning;
+
+        box.append(dt, dd);
+        glossaryEl.appendChild(box);
+      });
+
+      // Limitations
+      const limitationsEl = document.getElementById("result-limitations");
+      limitationsEl.replaceChildren();
+      (data.limitations || []).forEach((lim) => {
+        const li = document.createElement("li");
+        li.className = "flex items-start gap-2";
+
+        const dot = document.createElement("span");
+        dot.className = "mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500 dark:bg-indigo-400";
+
+        const text = document.createElement("span");
+        text.textContent = lim;
+
+        li.append(dot, text);
+        limitationsEl.appendChild(li);
+      });
+
+      // Suggested Follow-up Questions
+      suggestedQuestionsEl.replaceChildren();
+      (data.questions_to_ask || []).forEach((q) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-left text-xs font-medium text-indigo-800 transition hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/70";
+        btn.textContent = q;
+        btn.addEventListener("click", () => {
+          chatInput.value = q;
+          chatInput.focus();
+        });
+        suggestedQuestionsEl.appendChild(btn);
+      });
+
+      // Reset chat history for new paper
+      chatHistory = [];
+      chatMessages.replaceChildren();
+      chatMessages.classList.add("hidden");
+      chatError.classList.add("hidden");
+      chatInput.value = "";
+
+      resultsSection.classList.remove("hidden");
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    explainForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const validationError = validateFile(selectedFile);
+      if (validationError) {
+        showError(validationError);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("language", languageSelect.value);
+      formData.append("level", levelSelect.value);
+
+      startLoading();
+
+      try {
+        const response = await fetch("/api/explain", {
+          method: "POST",
+          body: formData
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.detail || `Request failed (${response.status}).`);
+        }
+        renderResults(data);
+      } catch (err) {
+        showError(err.message || "Something went wrong while analyzing the PDF.", { canRetry: true });
+      } finally {
+        stopLoading();
+      }
+    });
+
+    function formatSummaryText(result) {
+      const lines = [
+        `${result.title}`,
+        `(${result.language} • ${result.level})`,
+        "",
+        `One-Line Summary: ${result.one_line_summary}`,
+        "",
+        `ELI5 Summary:\n${result.eli5_summary}`,
+        "",
+        `Problem It Solves:\n${result.problem_it_solves}`,
+        "",
+        "Key Findings:",
+        ...(result.key_findings || []).map((f) => `- ${f.finding}: ${f.why_it_matters}`),
+        "",
+        "How It Works:",
+        ...(result.how_it_works || []).map((s, i) => `${i + 1}. ${s}`),
+        "",
+        "Glossary:",
+        ...(result.glossary || []).map((g) => `- ${g.term}: ${g.meaning}`),
+        "",
+        "Limitations:",
+        ...(result.limitations || []).map((l) => `- ${l}`),
+        "",
+        `Real-World Impact:\n${result.real_world_impact}`
+      ];
+      return lines.join("\n");
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      if (!currentResult) return;
+      try {
+        await navigator.clipboard.writeText(formatSummaryText(currentResult));
+        copyBtnLabel.textContent = "Copied!";
+        setTimeout(() => {
+          copyBtnLabel.textContent = "Copy summary";
+        }, 2000);
+      } catch {
+        showError("Could not copy to clipboard in this browser.");
+      }
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!currentResult) return;
+      const baseName = (currentResult.filename || "paper-summary")
+        .replace(/\.pdf$/i, "")
+        .replace(/[^a-z0-9-_]+/gi, "-")
+        .replace(/^-+|-+$/g, "") || "paper-summary";
+      const blob = new Blob([formatSummaryText(currentResult)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${baseName}-summary.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    function appendChatBubble(role, text) {
+      chatMessages.classList.remove("hidden");
+
+      const wrapper = document.createElement("div");
+      wrapper.className = role === "user" ? "flex justify-end" : "flex justify-start";
+
+      const bubble = document.createElement("div");
+      bubble.className =
+        role === "user"
+          ? "max-w-[85%] rounded-2xl rounded-br-xs bg-indigo-600 px-4 py-2.5 text-sm text-white dark:bg-indigo-500"
+          : "max-w-[90%] rounded-2xl rounded-bl-xs border border-slate-200 bg-white px-4 py-2.5 text-sm leading-relaxed text-slate-800 whitespace-pre-line dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100";
+      bubble.textContent = text;
+
+      wrapper.appendChild(bubble);
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return bubble;
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      chatError.classList.add("hidden");
+
+      if (!currentSessionId) {
+        chatError.textContent = "Please upload and explain a paper first.";
+        chatError.classList.remove("hidden");
+        return;
+      }
+
+      const question = chatInput.value.trim();
+      if (!question) {
+        chatError.textContent = "Please enter a question.";
+        chatError.classList.remove("hidden");
+        return;
+      }
+
+      chatInput.value = "";
+      chatSendBtn.disabled = true;
+      chatInput.disabled = true;
+
+      appendChatBubble("user", question);
+      const pendingBubble = appendChatBubble("assistant", "");
+      pendingBubble.classList.add("text-slate-400", "italic");
+      const spinner = document.createElement("span");
+      spinner.className = "mr-2 inline-block h-3 w-3 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600 align-middle dark:border-indigo-900 dark:border-t-indigo-400";
+      const pendingText = document.createElement("span");
+      pendingText.textContent = "Checking the paper...";
+      pendingBubble.append(spinner, pendingText);
+
+      try {
+        const response = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: currentSessionId,
+            question,
+            language: languageSelect.value,
+            level: levelSelect.value,
+            history: chatHistory.slice(-6)
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.detail || `Request failed (${response.status}).`);
+        }
+        pendingBubble.classList.remove("text-slate-400", "italic");
+        pendingBubble.replaceChildren(document.createTextNode(data.answer));
+        chatHistory.push(
+          { role: "user", text: question },
+          { role: "assistant", text: data.answer }
+        );
+        if (chatHistory.length > 12) {
+          chatHistory = chatHistory.slice(-12);
+        }
+      } catch (err) {
+        pendingBubble.remove();
+        chatError.textContent = err.message || "Failed to get an answer.";
+        chatError.classList.remove("hidden");
+      } finally {
+        chatSendBtn.disabled = false;
+        chatInput.disabled = false;
+        chatInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
